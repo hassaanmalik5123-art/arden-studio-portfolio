@@ -1,0 +1,52 @@
+[
+  {
+    "slug": "ondine-salon",
+    "name": "Ondine",
+    "fullName": "Ondine Hair & Beauty",
+    "industry": "Luxury Hair & Beauty Salon",
+    "niche": "salon",
+    "year": "Concept",
+    "summary": "A serene, editorial website for a luxury hair and beauty salon — with a full online booking journey, service menu and stylist profiles.",
+    "outreach": "salons, spas, barbers and beauty studios"
+  },
+  {
+    "slug": "ironwell-gym",
+    "name": "Ironwell",
+    "fullName": "Ironwell Performance Club",
+    "industry": "Premium Fitness Gym",
+    "niche": "gym",
+    "year": "Concept",
+    "summary": "A high-energy website for a premium training club — live class timetable with spot reservations, membership plans and a plan finder.",
+    "outreach": "gyms, fitness studios, personal trainers and martial-arts clubs"
+  },
+  {
+    "slug": "halden-estates",
+    "name": "Halden",
+    "fullName": "Halden Estates",
+    "industry": "Luxury Real Estate Agency",
+    "niche": "real-estate",
+    "year": "Concept",
+    "summary": "A refined property experience for a luxury real estate agency — searchable listings, district map, saved homes, mortgage calculator and viewing requests.",
+    "outreach": "real estate agencies, property developers and letting agents"
+  },
+  {
+    "slug": "lumen-dental",
+    "name": "Lumen",
+    "fullName": "Lumen Dental Studio",
+    "industry": "Modern Dental Clinic",
+    "niche": "dental",
+    "year": "Concept",
+    "summary": "A calm, reassuring website for a modern dental clinic — treatment guide, live opening status, new-patient journey and appointment booking.",
+    "outreach": "dental clinics, orthodontists and private healthcare practices"
+  },
+  {
+    "slug": "vesper-dining",
+    "name": "Vesper",
+    "fullName": "Vesper",
+    "industry": "Fine Dining Restaurant",
+    "niche": "restaurant",
+    "year": "Concept",
+    "summary": "An atmospheric website for a fine dining restaurant — filterable menu, tasting experience, private dining and a table reservation flow.",
+    "outreach": "restaurants, cafés, bars and hospitality venues"
+  }
+]
