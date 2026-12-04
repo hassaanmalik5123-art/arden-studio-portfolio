@@ -48,7 +48,9 @@ export default function Hero() {
           <span className="hidden md:block">Websites · Brands · Growth · Automation</span>
         </div>
 
-        <m.div style={{ y: titleY, opacity: titleOpacity }}>
+        {/* One GPU layer for the parallax block (it only translates and fades, never scales, so it stays
+            pixel-sharp): scrolling the hero re-composites it instead of repainting its text every frame. */}
+        <m.div style={{ y: titleY, opacity: titleOpacity }} className="will-change-[transform,opacity]">
           <h1 id="hero-title" className="text-mega font-semibold">
             <SplitText as="span" className="block" text="Design that inspires." />
             <SplitText as="span" className="block" text="Digital that delivers." italicWords={['delivers']} delay={260} />
