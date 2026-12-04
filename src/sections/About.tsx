@@ -1,7 +1,8 @@
-import { m, useScroll, useTransform, type MotionValue } from 'framer-motion';
+import { m, useTransform, type MotionValue } from 'framer-motion';
 import { useRef } from 'react';
 import { Eyebrow, Marquee, Reveal } from '../components/primitives';
 import { services } from '../data/content';
+import { useScrollProgress } from '../lib/smooth';
 
 const statement =
   'We are a creative digital studio for businesses that refuse to look ordinary. We pair strategy with craft to build brands and websites that earn attention, build trust and turn visitors into customers.';
@@ -17,7 +18,7 @@ function Word({ word, progress, range }: { word: string; progress: MotionValue<n
 
 function ScrollStatement() {
   const ref = useRef<HTMLParagraphElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.85', 'end 0.45'] });
+  const scrollYProgress = useScrollProgress(ref, ['start 0.85', 'end 0.45']);
   const words = statement.split(' ');
   return (
     <p ref={ref} className="relative text-big font-medium" aria-label={statement}>

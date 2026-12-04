@@ -1,4 +1,4 @@
-import { m, useScroll, useTransform } from 'framer-motion';
+import { m, useTransform } from 'framer-motion';
 import { useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import ProjectCover, { isLight } from '../components/covers';
@@ -7,7 +7,7 @@ import { ArrowIcon, Button, ConceptBadge, Eyebrow, Reveal, SplitText } from '../
 import { absoluteUrl, site } from '../config/site';
 import { caseStudyPath, demoPath, getProject, projects } from '../data/projects';
 import { copyText, useHead } from '../lib/hooks';
-import { useSmooth } from '../lib/smooth';
+import { useSmooth, useScrollProgress } from '../lib/smooth';
 import NotFound from './NotFound';
 
 function CopyRow({ label, url }: { label: string; url: string }) {
@@ -37,7 +37,7 @@ export default function CaseStudy() {
   const p = getProject(slug);
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollTo } = useSmooth();
-  const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start end', 'end start'] });
+  const scrollYProgress = useScrollProgress(heroRef, ['start end', 'end start']);
   const y = useTransform(scrollYProgress, [0, 1], ['-8%', '8%']);
 
   useHead({

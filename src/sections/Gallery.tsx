@@ -118,7 +118,7 @@ export default function Gallery() {
           {list.map((item, i) => (
             <li
               key={`${filter}-${item.id}`}
-              className="break-inside-avoid animate-[fadeUp_0.9s_cubic-bezier(0.16,1,0.3,1)_both]"
+              className="break-inside-avoid animate-[fadeUp_0.9s_cubic-bezier(0.16,1,0.3,1)_backwards]"
               style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}
             >
               <button
@@ -152,7 +152,7 @@ export default function Gallery() {
           role="dialog"
           aria-modal="true"
           aria-label={`${current.project.fullName} — ${kindLabel[current.kind]}`}
-          className="fixed inset-0 z-[95] flex flex-col bg-ink/95 backdrop-blur-md animate-[fadeIn_0.4s_ease_both] focus:outline-none"
+          className="fixed inset-0 z-[95] flex flex-col bg-ink/95 backdrop-blur-md animate-[fadeIn_0.4s_ease_backwards] focus:outline-none"
           onClick={(e) => e.target === e.currentTarget && close()}
           data-lenis-prevent
         >
@@ -168,7 +168,7 @@ export default function Gallery() {
             </button>
           </div>
           <div className="relative flex min-h-0 flex-1 items-center justify-center px-5 md:px-24" onClick={(e) => e.target === e.currentTarget && close()}>
-            <div key={current.id} className="w-full max-w-5xl overflow-hidden rounded-2xl animate-[fadeUp_0.6s_cubic-bezier(0.16,1,0.3,1)_both]">
+            <div key={current.id} className="w-full max-w-5xl overflow-hidden rounded-2xl animate-[fadeUp_0.6s_cubic-bezier(0.16,1,0.3,1)_backwards]">
               <div className={current.kind === 'mobile' ? '' : 'aspect-[16/11] max-h-[70vh]'}>
                 <Visual item={current} large />
               </div>

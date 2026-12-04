@@ -4,13 +4,14 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import Cursor from './components/Cursor';
 import Footer from './components/Footer';
 import Nav from './components/Nav';
+import { loadCaseStudy, loadDemoRouter, startPrefetching } from './lib/prefetch';
 import { SmoothScroll } from './lib/smooth';
 import Home from './pages/Home';
 
-const CaseStudy = lazy(() => import('./pages/CaseStudy'));
+const CaseStudy = lazy(loadCaseStudy);
 const ShareKit = lazy(() => import('./pages/ShareKit'));
 const NotFound = lazy(() => import('./pages/NotFound'));
-const DemoRouter = lazy(() => import('./demos/DemoRouter'));
+const DemoRouter = lazy(loadDemoRouter);
 // Dev-only social image renderer (removed from production builds).
 const OgCard = import.meta.env.DEV ? lazy(() => import('./pages/OgCard')) : null;
 
@@ -80,6 +81,9 @@ export default function App() {
   useEffect(() => {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   }, []);
+
+  // Warm up the next routes in idle time (agency pages only; demos stay lean).
+  useEffect(() => (isDemo ? undefined : startPrefetching()), [isDemo]);
 
   return (
     <MotionConfig reducedMotion="user">

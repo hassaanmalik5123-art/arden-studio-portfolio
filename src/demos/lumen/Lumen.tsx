@@ -300,7 +300,7 @@ export default function Lumen() {
           {treatments.filter((t) => cat === 'All' || t.cat === cat).map((t) => {
             const on = expanded === t.id;
             return (
-              <article key={t.id} className="rounded-3xl bg-d-card p-6 shadow-sm transition-shadow hover:shadow-lg animate-[fadeUp_0.5s_ease_both]">
+              <article key={t.id} className="rounded-3xl bg-d-card p-6 shadow-sm transition-shadow hover:shadow-lg animate-[fadeUp_0.5s_ease_backwards]">
                 <div className="flex items-start justify-between">
                   <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-d-accent2/40 text-xl text-d-accent">{t.icon}</span>
                   <span className="rounded-full bg-d-bg px-3 py-1 text-[11px] font-semibold text-d-muted">{t.cat}</span>

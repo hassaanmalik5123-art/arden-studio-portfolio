@@ -366,7 +366,7 @@ export default function Ondine() {
           {services
             .filter((s) => s.cat === cat)
             .map((s) => (
-              <li key={s.id} className="grid items-center gap-3 py-6 sm:grid-cols-[1fr_auto_auto] sm:gap-8 animate-[fadeUp_0.6s_cubic-bezier(0.16,1,0.3,1)_both]">
+              <li key={s.id} className="grid items-center gap-3 py-6 sm:grid-cols-[1fr_auto_auto] sm:gap-8 animate-[fadeUp_0.6s_cubic-bezier(0.16,1,0.3,1)_backwards]">
                 <div>
                   <p className="font-d-display text-2xl">{s.name}</p>
                   <p className="mt-1 text-[15px] text-d-muted">{s.desc}</p>

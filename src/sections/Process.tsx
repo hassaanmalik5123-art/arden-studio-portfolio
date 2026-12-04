@@ -1,8 +1,9 @@
-import { m, useScroll, useTransform } from 'framer-motion';
+import { m, useTransform } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { Eyebrow, Reveal, SplitText } from '../components/primitives';
 import { process } from '../data/content';
 import { useIsDesktop, usePrefersReducedMotion } from '../lib/hooks';
+import { useScrollProgress } from '../lib/smooth';
 
 function StepCard({ s, i }: { s: (typeof process)[number]; i: number }) {
   return (
@@ -24,9 +25,8 @@ function HorizontalProcess() {
   const outer = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const [distance, setDistance] = useState(0);
-  const { scrollYProgress } = useScroll({ target: outer, offset: ['start start', 'end end'] });
+  const scrollYProgress = useScrollProgress(outer, ['start start', 'end end']);
   const x = useTransform(scrollYProgress, (v) => -v * distance);
-  const bar = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
 
   useEffect(() => {
     const measure = () => {
@@ -45,7 +45,7 @@ function HorizontalProcess() {
   return (
     <div ref={outer} style={{ height: `calc(100vh + ${distance}px)` }} className="relative">
       <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
-        <m.div ref={track} style={{ x }} className="flex w-max gap-6 px-10">
+        <m.div ref={track} style={{ x }} className="flex w-max gap-6 px-10 will-change-transform">
           <div className="flex w-[34vw] max-w-[520px] shrink-0 flex-col justify-center pr-10">
             <Eyebrow index="06">Process</Eyebrow>
             <h2 id="process-title" className="mt-8 text-huge font-semibold">
@@ -63,7 +63,8 @@ function HorizontalProcess() {
           <div className="w-[8vw] shrink-0" />
         </m.div>
         <div className="mx-10 mt-10 h-px bg-bone/10">
-          <m.div className="h-px bg-ember" style={{ width: bar }} />
+          {/* scaleX instead of width: identical bar, but animated on the compositor (no layout/paint per frame) */}
+          <m.div className="h-px origin-left bg-ember" style={{ scaleX: scrollYProgress }} />
         </div>
       </div>
     </div>

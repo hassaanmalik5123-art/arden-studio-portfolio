@@ -89,7 +89,7 @@ function Finder({ onPick }: { onPick: (plan: string) => void }) {
         <div className="h-1 bg-d-accent transition-all duration-500" style={{ width: `${(step / 3) * 100}%` }} />
       </div>
       {!rec ? (
-        <div key={step} className="mt-6 animate-[fadeUp_0.5s_ease_both]">
+        <div key={step} className="mt-6 animate-[fadeUp_0.5s_ease_backwards]">
           <p className="text-lg font-semibold">{qs[step].q}</p>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
             {qs[step].a.map((a, i) => (
@@ -105,7 +105,7 @@ function Finder({ onPick }: { onPick: (plan: string) => void }) {
           )}
         </div>
       ) : (
-        <div className="mt-6 animate-[fadeUp_0.5s_ease_both]" role="status">
+        <div className="mt-6 animate-[fadeUp_0.5s_ease_backwards]" role="status">
           <p className="text-[13px] uppercase tracking-[0.2em] text-d-muted">We recommend</p>
           <p className="mt-1 font-d-display text-5xl uppercase text-d-accent">{rec.name}</p>
           <p className="mt-2 text-d-muted">{rec.perks.slice(0, 2).join(' · ')}</p>

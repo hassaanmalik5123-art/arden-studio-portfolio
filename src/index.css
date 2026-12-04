@@ -71,7 +71,9 @@ html.lenis body {
 /* ── Reveal on scroll ─────────────────────────────── */
 .reveal {
   opacity: 0;
-  transform: translate3d(0, 28px, 0);
+  /* 2D offset: identical look, but waiting elements don't each hold a GPU layer.
+     The browser promotes the element automatically while the transition runs. */
+  transform: translate(0, 28px);
   transition:
     opacity 1s var(--ease-expo),
     transform 1.2s var(--ease-expo);
@@ -91,7 +93,7 @@ html.lenis body {
 }
 .split-word {
   display: inline-block;
-  transform: translate3d(0, 108%, 0) rotate(2deg);
+  transform: translate(0, 108%) rotate(2deg);
   transform-origin: left bottom;
   transition: transform 1.15s var(--ease-expo);
   transition-delay: calc(var(--i, 0) * 55ms + var(--d, 0) * 1ms);
@@ -99,16 +101,22 @@ html.lenis body {
 }
 .is-in .split-word {
   transform: none;
+  /* Release the GPU layer once revealed (the running transition keeps it composited meanwhile). */
+  will-change: auto;
 }
 
-/* Grain overlay — gives the dark canvas a tactile, printed feel */
+/* Grain overlay — gives the dark canvas a tactile, printed feel.
+   Viewport-sized (was 4× the viewport) with the tile offset kept identical, so the
+   pattern is pixel-for-pixel the same while its GPU layer uses a quarter of the memory. */
 .grain::after {
   content: '';
   position: fixed;
-  inset: -50%;
+  inset: 0;
   z-index: 60;
   pointer-events: none;
   opacity: 0.05;
+  background-position: calc(-50vw) calc(-50vh);
+  transform: translateZ(0);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -174,7 +182,7 @@ input[type='range'].range::-moz-range-thumb {
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translate3d(0, 24px, 0);
+    transform: translate(0, 24px);
   }
   to {
     opacity: 1;

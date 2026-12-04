@@ -182,7 +182,7 @@ export function Modal({ open, onClose, label, children, className = '' }: { open
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-[90] flex items-end justify-center bg-black/55 p-0 backdrop-blur-sm animate-[fadeIn_0.3s_ease_both] sm:items-center sm:p-6"
+      className="fixed inset-0 z-[90] flex items-end justify-center bg-black/55 p-0 backdrop-blur-sm animate-[fadeIn_0.3s_ease_backwards] sm:items-center sm:p-6"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
@@ -191,7 +191,7 @@ export function Modal({ open, onClose, label, children, className = '' }: { open
         aria-modal="true"
         aria-label={label}
         tabIndex={-1}
-        className={`relative max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-d-bg text-d-fg shadow-2xl animate-[fadeUp_0.5s_cubic-bezier(0.16,1,0.3,1)_both] focus:outline-none sm:max-w-2xl sm:rounded-2xl ${className}`}
+        className={`relative max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-d-bg text-d-fg shadow-2xl animate-[fadeUp_0.5s_cubic-bezier(0.16,1,0.3,1)_backwards] focus:outline-none sm:max-w-2xl sm:rounded-2xl ${className}`}
       >
         <button
           type="button"

@@ -1,15 +1,17 @@
-import { m, useScroll, useTransform } from 'framer-motion';
+import { m, useTransform } from 'framer-motion';
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useSectionNav } from '../components/Nav';
 import ProjectCover from '../components/covers';
-import { Button, SplitText } from '../components/primitives';
+import { Button, SplitText, usePauseOffscreen } from '../components/primitives';
 import { caseStudyPath, projects } from '../data/projects';
+import { useScrollProgress } from '../lib/smooth';
 
 function RotatingBadge() {
+  const spin = usePauseOffscreen<SVGSVGElement>();
   return (
     <div className="relative h-28 w-28 md:h-32 md:w-32" aria-hidden="true">
-      <svg viewBox="0 0 120 120" className="h-full w-full animate-spin-slow">
+      <svg ref={spin} viewBox="0 0 120 120" className="h-full w-full animate-spin-slow">
         <defs>
           <path id="circ" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0" />
         </defs>
@@ -29,7 +31,7 @@ function RotatingBadge() {
 export default function Hero() {
   const ref = useRef<HTMLElement>(null);
   const go = useSectionNav();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
+  const scrollYProgress = useScrollProgress(ref, ['start start', 'end start']);
   const titleY = useTransform(scrollYProgress, [0, 1], ['0%', '35%']);
   const titleOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0.15]);
   const reelX = useTransform(scrollYProgress, [0, 1], ['0%', '-22%']);

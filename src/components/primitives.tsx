@@ -81,26 +81,44 @@ export function Magnetic({ children, strength = 0.35, className = '' }: { childr
     if (!el || !enabled) return;
     const inner = el.firstElementChild as HTMLElement | null;
     let raf = 0;
-    const move = (e: PointerEvent) => {
+    let px = 0;
+    let py = 0;
+    // One measurement + one style write per frame, however many pointer events arrive.
+    const apply = () => {
+      raf = 0;
       const r = el.getBoundingClientRect();
-      const x = (e.clientX - (r.left + r.width / 2)) * strength;
-      const y = (e.clientY - (r.top + r.height / 2)) * strength;
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-        if (inner) inner.style.transform = `translate3d(${x * 0.35}px, ${y * 0.35}px, 0)`;
-      });
+      const x = (px - (r.left + r.width / 2)) * strength;
+      const y = (py - (r.top + r.height / 2)) * strength;
+      el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      if (inner) inner.style.transform = `translate3d(${x * 0.35}px, ${y * 0.35}px, 0)`;
+    };
+    const move = (e: PointerEvent) => {
+      px = e.clientX;
+      py = e.clientY;
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    // GPU layer only while the button is moving, not for every button on the page all the time.
+    const enter = () => {
+      el.style.willChange = 'transform';
     };
     const leave = () => {
       cancelAnimationFrame(raf);
+      raf = 0;
       el.style.transform = '';
       if (inner) inner.style.transform = '';
     };
+    const settled = (e: TransitionEvent) => {
+      if (e.target === el && e.propertyName === 'transform' && !el.style.transform) el.style.willChange = '';
+    };
+    el.addEventListener('pointerenter', enter);
     el.addEventListener('pointermove', move);
     el.addEventListener('pointerleave', leave);
+    el.addEventListener('transitionend', settled);
     return () => {
+      el.removeEventListener('pointerenter', enter);
       el.removeEventListener('pointermove', move);
       el.removeEventListener('pointerleave', leave);
+      el.removeEventListener('transitionend', settled);
       cancelAnimationFrame(raf);
     };
   }, [enabled, strength]);
@@ -108,7 +126,7 @@ export function Magnetic({ children, strength = 0.35, className = '' }: { childr
   return (
     <span
       ref={ref}
-      className={`inline-block transition-transform duration-700 ease-expo will-change-transform ${className}`}
+      className={`inline-block transition-transform duration-700 ease-expo ${className}`}
     >
       {Children.only(children)}
     </span>
@@ -217,7 +235,23 @@ export const MailIcon = ({ className = 'h-4 w-4' }: { className?: string }) => (
 );
 
 /* ───────────────── Marquee ───────────────── */
+/** Pauses an element's CSS animation while it is off-screen (nobody can see it, so nothing changes visually). */
+export function usePauseOffscreen<T extends HTMLElement | SVGElement>() {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(([e]) => {
+      el.style.animationPlayState = e.isIntersecting ? '' : 'paused';
+    }, { rootMargin: '200px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return ref;
+}
+
 export function Marquee({ items, className = '' }: { items: ReactNode[]; className?: string }) {
+  const track = usePauseOffscreen<HTMLDivElement>();
   const row = (
     <div className="flex shrink-0 items-center">
       {items.map((it, i) => (
@@ -230,7 +264,7 @@ export function Marquee({ items, className = '' }: { items: ReactNode[]; classNa
   );
   return (
     <div className={`relative flex overflow-hidden ${className}`} aria-hidden="true">
-      <div className="flex w-max animate-marquee hover:[animation-play-state:paused]">
+      <div ref={track} className="flex w-max animate-marquee hover:[animation-play-state:paused]">
         {row}
         {row}
       </div>

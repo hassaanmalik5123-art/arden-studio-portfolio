@@ -1,25 +1,38 @@
-import { m, useScroll, useTransform, type MotionValue } from 'framer-motion';
+import { m, useTransform, type MotionValue } from 'framer-motion';
 import { useRef, type PointerEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import ProjectCover from '../components/covers';
 import { ArrowIcon, ConceptBadge, Eyebrow, Reveal, SplitText } from '../components/primitives';
 import { caseStudyPath, demoPath, projects, type Project } from '../data/projects';
 import { useFinePointer, usePrefersReducedMotion } from '../lib/hooks';
+import { useScrollProgress } from '../lib/smooth';
 
 export function Tilt({ children, className = '', max = 7 }: { children: ReactNode; className?: string; max?: number }) {
   const ref = useRef<HTMLDivElement>(null);
+  const raf = useRef(0);
+  const pt = useRef({ x: 0, y: 0 });
   const fine = useFinePointer();
   const reduced = usePrefersReducedMotion();
+  // Measure + write once per frame instead of on every pointer event.
+  const apply = () => {
+    raf.current = 0;
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const px = (pt.current.x - r.left) / r.width - 0.5;
+    const py = (pt.current.y - r.top) / r.height - 0.5;
+    el.style.transform = `perspective(1100px) rotateY(${px * max}deg) rotateX(${-py * max}deg) scale(1.015)`;
+    el.style.setProperty('--gx', `${(px + 0.5) * 100}%`);
+    el.style.setProperty('--gy', `${(py + 0.5) * 100}%`);
+  };
   const onMove = (e: PointerEvent) => {
     if (!fine || reduced || !ref.current) return;
-    const r = ref.current.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width - 0.5;
-    const py = (e.clientY - r.top) / r.height - 0.5;
-    ref.current.style.transform = `perspective(1100px) rotateY(${px * max}deg) rotateX(${-py * max}deg) scale(1.015)`;
-    ref.current.style.setProperty('--gx', `${(px + 0.5) * 100}%`);
-    ref.current.style.setProperty('--gy', `${(py + 0.5) * 100}%`);
+    pt.current = { x: e.clientX, y: e.clientY };
+    if (!raf.current) raf.current = requestAnimationFrame(apply);
   };
   const reset = () => {
+    cancelAnimationFrame(raf.current);
+    raf.current = 0;
     if (ref.current) ref.current.style.transform = '';
   };
   return (
@@ -27,6 +40,7 @@ export function Tilt({ children, className = '', max = 7 }: { children: ReactNod
       ref={ref}
       onPointerMove={onMove}
       onPointerLeave={reset}
+      // Keeps its own GPU layer: the cover is then just re-composited (not repainted) while the card scales on scroll.
       className={`relative transition-transform duration-700 ease-expo will-change-transform [transform-style:preserve-3d] ${className}`}
     >
       {children}
@@ -104,7 +118,7 @@ function ProjectCard({ p, i, progress, total }: { p: Project; i: number; progres
 
 export default function Work() {
   const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  const scrollYProgress = useScrollProgress(ref, ['start start', 'end end']);
 
   return (
     <section id="work" className="scroll-mt-16 pt-28 md:pt-40" aria-labelledby="work-title">

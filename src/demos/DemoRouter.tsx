@@ -4,16 +4,13 @@ import { isLight } from '../components/covers';
 import { site } from '../config/site';
 import { demoPath, getProject, themeVars } from '../data/projects';
 import { useHead } from '../lib/hooks';
+import { demoLoaders } from '../lib/prefetch';
 import NotFoundDemo from './shared/NotFoundDemo';
 import { ConceptBar, embedded } from './shared/ui';
 
-const demos: Record<string, ComponentType> = {
-  'ondine-salon': lazy(() => import('./ondine/Ondine')),
-  'ironwell-gym': lazy(() => import('./ironwell/Ironwell')),
-  'halden-estates': lazy(() => import('./halden/Halden')),
-  'lumen-dental': lazy(() => import('./lumen/Lumen')),
-  'vesper-dining': lazy(() => import('./vesper/Vesper')),
-};
+const demos: Record<string, ComponentType> = Object.fromEntries(
+  Object.entries(demoLoaders).map(([slug, load]) => [slug, lazy(load)]),
+);
 
 export default function DemoRouter() {
   const { slug = '' } = useParams();

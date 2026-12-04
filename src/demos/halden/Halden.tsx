@@ -369,7 +369,7 @@ export default function Halden() {
                       key={h.id}
                       onMouseEnter={() => setHover(h.id)}
                       onMouseLeave={() => setHover('')}
-                      className={`group bg-d-card transition-shadow duration-500 animate-[fadeUp_0.6s_cubic-bezier(0.16,1,0.3,1)_both] ${hover === h.id ? 'shadow-[0_0_0_1px_rgb(var(--d-accent2))]' : 'shadow-[0_0_0_1px_rgb(var(--d-line))]'}`}
+                      className={`group bg-d-card transition-shadow duration-500 animate-[fadeUp_0.6s_cubic-bezier(0.16,1,0.3,1)_backwards] ${hover === h.id ? 'shadow-[0_0_0_1px_rgb(var(--d-accent2))]' : 'shadow-[0_0_0_1px_rgb(var(--d-line))]'}`}
                     >
                       <div className="relative overflow-hidden p-5" style={{ background: h.tint }}>
                         <button type="button" onClick={() => setOpen(h)} className="block w-full" aria-label={`View ${h.name}`}>

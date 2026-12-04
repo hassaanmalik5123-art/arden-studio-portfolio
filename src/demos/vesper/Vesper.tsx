@@ -282,7 +282,7 @@ export default function Vesper() {
           <ul className="mx-auto mt-12 max-w-3xl space-y-7" aria-live="polite">
             {dishes.length === 0 && <li className="py-8 text-center text-d-muted">No dishes match — try removing a filter.</li>}
             {dishes.map((d) => (
-              <li key={d.name} className="animate-[fadeUp_0.6s_cubic-bezier(0.16,1,0.3,1)_both]">
+              <li key={d.name} className="animate-[fadeUp_0.6s_cubic-bezier(0.16,1,0.3,1)_backwards]">
                 <div className="flex items-baseline gap-4">
                   <span className="font-d-display text-2xl">{d.name}</span>
                   <span className="flex-1 border-b border-dotted border-d-line" />

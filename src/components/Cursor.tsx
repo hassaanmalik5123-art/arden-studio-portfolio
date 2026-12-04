@@ -16,6 +16,8 @@ export default function Cursor() {
   const [label, setLabel] = useState('');
   const [mode, setMode] = useState<'default' | 'hover' | 'label' | 'hidden'>('default');
   const enabled = fine && !isEmbedded() && !location.pathname.includes('/demo/');
+  const live = useRef({ mode, label });
+  live.current = { mode, label };
 
   useEffect(() => {
     if (!enabled) return;
@@ -24,16 +26,27 @@ export default function Cursor() {
     const ringPos = { ...pos };
     let raf = 0;
     let visible = false;
+    let curMode = live.current.mode;
+    let curLabel = live.current.label;
 
+    // Same easing as before, but the loop sleeps once the ring has caught up with the
+    // pointer instead of running (and writing styles) every frame forever.
     const loop = () => {
       const k = reduced ? 1 : 0.18;
       ringPos.x += (pos.x - ringPos.x) * k;
       ringPos.y += (pos.y - ringPos.y) * k;
+      const settled = Math.abs(pos.x - ringPos.x) < 0.05 && Math.abs(pos.y - ringPos.y) < 0.05;
+      if (settled) {
+        ringPos.x = pos.x;
+        ringPos.y = pos.y;
+      }
       if (dot.current) dot.current.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
       if (ring.current) ring.current.style.transform = `translate3d(${ringPos.x}px, ${ringPos.y}px, 0)`;
-      raf = requestAnimationFrame(loop);
+      raf = settled ? 0 : requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
+    const wake = () => {
+      if (!raf) raf = requestAnimationFrame(loop);
+    };
 
     const onMove = (e: PointerEvent) => {
       pos.x = e.clientX;
@@ -42,21 +55,26 @@ export default function Cursor() {
         visible = true;
         ringPos.x = pos.x;
         ringPos.y = pos.y;
-        if (dot.current) dot.current.style.opacity = '1';
-        if (ring.current) ring.current.style.opacity = '1';
+        if (dot.current) {
+          dot.current.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+          dot.current.style.opacity = '1';
+        }
+        if (ring.current) {
+          ring.current.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+          ring.current.style.opacity = '1';
+        }
       }
+      wake();
       const t = e.target as HTMLElement | null;
       const labelled = t?.closest<HTMLElement>('[data-cursor]');
+      let next: typeof mode = 'default';
       if (labelled && labelled.dataset.cursor) {
-        setLabel(labelled.dataset.cursor);
-        setMode('label');
-      } else if (t?.closest('input, textarea, select')) {
-        setMode('hidden');
-      } else if (t?.closest('a, button, [role="button"], label, summary')) {
-        setMode('hover');
-      } else {
-        setMode('default');
-      }
+        next = 'label';
+        if (labelled.dataset.cursor !== curLabel) setLabel((curLabel = labelled.dataset.cursor));
+      } else if (t?.closest('input, textarea, select')) next = 'hidden';
+      else if (t?.closest('a, button, [role="button"], label, summary')) next = 'hover';
+      // Re-render only when the cursor state actually changes (not on every pointer event).
+      if (next !== curMode) setMode((curMode = next));
     };
     const onLeave = () => {
       visible = false;

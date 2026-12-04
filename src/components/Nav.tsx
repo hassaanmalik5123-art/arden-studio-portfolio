@@ -34,20 +34,23 @@ export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const { pathname } = useLocation();
   const go = useSectionNav();
-  const { stop, start } = useSmooth();
+  const { stop, start, subscribe, getScroll } = useSmooth();
 
+  // Same show/hide rules as before, but driven by the smooth-scroll position (no layout
+  // reads in scroll events) and React only re-renders when a value actually flips.
   useEffect(() => {
-    let last = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 40);
-      setHidden(y > 300 && y > last + 2);
-      if (y < last - 2) setHidden(false);
+    let last = getScroll();
+    let isScrolled = last > 40;
+    let isHidden = false;
+    setScrolled(isScrolled);
+    return subscribe((y) => {
+      const s = y > 40;
+      const h = y > 300 && y > last + 2; // hide while scrolling down past the hero, show otherwise
       last = y;
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+      if (s !== isScrolled) setScrolled((isScrolled = s));
+      if (h !== isHidden) setHidden((isHidden = h));
+    });
+  }, [subscribe, getScroll]);
 
   useEffect(() => setOpen(false), [pathname]);
 
