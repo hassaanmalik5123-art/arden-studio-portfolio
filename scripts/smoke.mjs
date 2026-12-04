@@ -2,6 +2,7 @@
  * End-to-end smoke test (optional): `npm run build && npm run smoke`
  * Serves dist/ exactly like GitHub Pages would (sub-path, directory index,
  * 404.html fallback) and drives every page and demo in a real browser.
+ * Live site: SMOKE_URL=https://<user>.github.io/arden-studio-portfolio/ npm run smoke
  * Requires Playwright:  npm i -D playwright && npx playwright install chromium
  */
 import { createServer } from 'node:http';
@@ -43,8 +44,10 @@ const server = createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream' });
   res.end(readFileSync(file));
 }).listen(0);
-const origin = `http://localhost:${server.address().port}`;
-const url = (p) => origin + base + p.replace(/^\//, '');
+// SMOKE_URL=https://user.github.io/arden-studio-portfolio/ runs the same checks against a deployed site.
+const live = process.env.SMOKE_URL ? process.env.SMOKE_URL.replace(/\/?$/, '/') : '';
+const origin = live ? new URL(live).origin : `http://localhost:${server.address().port}`;
+const url = (p) => (live || origin + base) + p.replace(/^\//, '');
 
 let fails = 0;
 const step = async (name, fn) => {
@@ -83,7 +86,7 @@ const noOverflow = async (page) => {
   expect(o <= 1, `horizontal overflow of ${o}px`);
 };
 
-console.log(`Serving ${base} at ${origin}\n\nAgency site (desktop)`);
+console.log(`Serving ${live || base + ' at ' + origin}\n\nAgency site (desktop)`);
 const page = await newPage();
 await step('home loads with title and hero', async () => {
   await page.goto(url('/'), { waitUntil: 'networkidle' });
